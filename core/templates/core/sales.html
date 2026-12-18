@@ -1,0 +1,129 @@
+
+{% extends 'core/base.html' %}
+
+{% block heading %}
+    Продажи
+{% endblock %}
+
+{% block content %}
+
+<div class="card">
+
+    <!-- Верхняя панель -->
+
+    <div
+        class="actions"
+        style="justify-content: space-between; align-items: center;"
+    >
+
+        <p class="muted">
+            {{ start }} — {{ end }}
+
+            · Итого:
+
+            <b>
+                {{ total|floatformat:2 }} сом
+            </b>
+        </p>
+
+        <a class="btn" href="/sales/new/">
+            ＋ Новая продажа
+        </a>
+
+    </div>
+
+    <!-- Таблица продаж -->
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>№</th>
+                <th>Дата</th>
+                <th>Филиал</th>
+                <th>Продавец</th>
+                <th>Товары</th>
+                <th>Сумма</th>
+                <th>Оплата</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for s in sales %}
+
+                <tr>
+
+                    <!-- Номер продажи -->
+
+                    <td>
+                        #{{ s.id }}
+                    </td>
+
+                    <!-- Дата и время -->
+
+                    <td>
+                        {{ s.created_at|date:'d.m.Y H:i' }}
+                    </td>
+
+                    <!-- Филиал -->
+
+                    <td>
+                        {{ s.branch }}
+                    </td>
+
+                    <!-- Продавец -->
+
+                    <td>
+                        {{ s.seller.get_full_name|default:s.seller.username }}
+                    </td>
+
+                    <!-- Список товаров -->
+
+                    <td>
+
+                        {% for i in s.items.all %}
+
+                            {{ i.product.name }} × {{ i.quantity }}
+
+                            {% if not forloop.last %}
+                                ,
+                            {% endif %}
+
+                        {% endfor %}
+
+                    </td>
+
+                    <!-- Сумма продажи -->
+
+                    <td>
+                        <b>
+                            {{ s.total|floatformat:2 }}
+                        </b>
+                    </td>
+
+                    <!-- Способ оплаты -->
+
+                    <td>
+                        {{ s.get_payment_method_display }}
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+                    <td colspan="7">
+                        Продаж за выбранный период пока нет.
+                    </td>
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,270 @@
+
+{% extends 'core/base.html' %}
+
+{% block heading %}
+    Продать товар
+{% endblock %}
+
+{% block content %}
+
+    <div class="card">
+        <p class="muted">
+            Филиал:
+            <b>{{ active_branch|default:'не выбран' }}</b>.
+            Найдите товар по названию, артикулу или штрихкоду
+            либо отсканируйте его камерой.
+        </p>
+
+        <form method="get" class="filters">
+            <div style="flex: 1; min-width: 220px">
+                <label>Поиск товара</label>
+                <input
+                    id="product-search"
+                    name="q"
+                    value="{{ q }}"
+                    placeholder="Название / артикул / штрихкод"
+                >
+            </div>
+
+            <button class="btn">Найти</button>
+
+            <button
+                class="btn secondary"
+                type="button"
+                id="scan-start"
+            >
+                ▣ Сканировать
+            </button>
+        </form>
+
+        <p id="scan-status" class="muted"></p>
+
+        <video
+            id="scanner"
+            playsinline
+            style="display: none; width: 100%; max-height: 280px; border-radius: 12px"
+        ></video>
+    </div>
+
+    <div class="product-grid">
+
+        {% for product in products %}
+
+            <div class="card product-card">
+
+                <div class="product-photo">
+                    {% if product.image %}
+                        <img
+                            src="{{ product.image.url }}"
+                            alt="{{ product.name }}"
+                        >
+                    {% else %}
+                        <span>Нет фото</span>
+                    {% endif %}
+                </div>
+
+                <h3>{{ product.name }}</h3>
+
+                <p class="muted">
+                    Арт.: {{ product.sku }}
+
+                    {% if product.barcode %}
+                        · ШК: {{ product.barcode }}
+                    {% endif %}
+                </p>
+
+                <p>
+                    <b>{{ product.price }} сом</b>
+                    · Остаток:
+                    {{ product.active_stocks.0.quantity|default:'—' }}
+                </p>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <input
+                        type="hidden"
+                        name="product_id"
+                        value="{{ product.id }}"
+                    >
+
+                    <div class="inline-fields">
+
+                        <div>
+                            <label>Кол-во</label>
+                            <input
+                                name="quantity"
+                                type="number"
+                                min="1"
+                                value="1"
+                                required
+                            >
+                        </div>
+
+                        <div>
+                            <label>Цена</label>
+                            <input
+                                name="unit_price"
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                value="{{ product.price }}"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <label>Оплата</label>
+
+                    <select name="payment_method">
+                        <option value="cash">Наличные</option>
+                        <option value="card">Карта</option>
+                        <option value="transfer">Перевод</option>
+                    </select>
+
+                    <button
+                        class="btn"
+                        style="width: 100%; margin-top: 10px"
+                    >
+                        Добавить продажу
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% empty %}
+
+            <div class="card">
+                Товары не найдены.
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <style>
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fill,
+                minmax(230px, 1fr)
+            );
+            gap: 14px;
+        }
+
+        .product-card {
+            margin: 0;
+        }
+
+        .product-photo {
+            height: 150px;
+            background: #f2f4f8;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            color: #899;
+        }
+
+        .product-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .product-card h3 {
+            font-size: 16px;
+            margin: 12px 0 4px;
+        }
+
+        .inline-fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+    </style>
+
+    <script>
+        const scanButton = document.getElementById('scan-start');
+        const video = document.getElementById('scanner');
+        const search = document.getElementById('product-search');
+        const status = document.getElementById('scan-status');
+
+        let stream;
+
+        scanButton.addEventListener('click', async () => {
+
+            if (!('BarcodeDetector' in window)) {
+                status.textContent =
+                    'В этом браузере нет встроенного сканера. ' +
+                    'Введите штрихкод в поиск вручную.';
+                return;
+            }
+
+            try {
+                const detector = new BarcodeDetector({
+                    formats: [
+                        'ean_13',
+                        'ean_8',
+                        'code_128',
+                        'upc_a',
+                        'upc_e'
+                    ]
+                });
+
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: 'environment'
+                    }
+                });
+
+                video.srcObject = stream;
+                video.style.display = 'block';
+
+                await video.play();
+
+                status.textContent =
+                    'Наведите камеру на штрихкод';
+
+                const scan = async () => {
+
+                    if (video.style.display === 'none') {
+                        return;
+                    }
+
+                    try {
+                        const codes = await detector.detect(video);
+
+                        if (codes.length) {
+                            search.value = codes[0].rawValue;
+
+                            stream.getTracks().forEach(track => {
+                                track.stop();
+                            });
+
+                            video.style.display = 'none';
+                            search.form.submit();
+
+                            return;
+                        }
+
+                    } catch (e) {}
+
+                    requestAnimationFrame(scan);
+                };
+
+                scan();
+
+            } catch (e) {
+                status.textContent =
+                    'Не удалось открыть камеру. ' +
+                    'Проверьте разрешение браузера и HTTPS.';
+            }
+
+        });
+    </script>
+
+{% endblock %}

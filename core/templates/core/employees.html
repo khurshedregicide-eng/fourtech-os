@@ -1,0 +1,106 @@
+
+{% extends 'core/base.html' %}
+
+{% block heading %}
+    Сотрудники
+{% endblock %}
+
+{% block content %}
+
+<div class="card">
+
+    <p class="muted">
+        Выберите сотрудника, чтобы посмотреть сумму продаж
+        и расчёт заработка за период.
+    </p>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Сотрудник</th>
+                <th>Филиал</th>
+                <th>Роль</th>
+                <th>График</th>
+                <th>Процент</th>
+                <th>Отчёт</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for e in employees %}
+
+                <tr>
+
+                    <!-- Информация о сотруднике -->
+
+                    <td>
+                        <b>
+                            {{ e.get_full_name|default:e.username }}
+                        </b>
+
+                        <br>
+
+                        <small class="muted">
+                            {{ e.username }}
+                        </small>
+                    </td>
+
+                    <!-- Филиал -->
+
+                    <td>
+                        {{ e.profile.branch|default:'—' }}
+                    </td>
+
+                    <!-- Роль сотрудника -->
+
+                    <td>
+                        {{ e.profile.get_role_display }}
+                    </td>
+
+                    <!-- Рабочий график -->
+
+                    <td>
+                        {{ e.profile.schedule_type }}
+                    </td>
+
+                    <!-- Процент от продаж -->
+
+                    <td>
+                        {{ e.profile.sales_percent }}%
+                    </td>
+
+                    <!-- Индивидуальный отчёт -->
+
+                    <td>
+                        <a
+                            class="btn secondary"
+                            href="/employees/{{ e.id }}/report/"
+                        >
+                            Открыть
+                        </a>
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+                    <td colspan="6">
+                        Сотрудников пока нет.
+
+                        Создайте пользователей и профили
+                        в админ-панели.
+                    </td>
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

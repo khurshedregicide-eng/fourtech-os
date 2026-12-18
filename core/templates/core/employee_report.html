@@ -1,0 +1,336 @@
+
+{% extends 'core/base.html' %}
+
+{% block heading %}
+    Отчёт сотрудника
+{% endblock %}
+
+{% block content %}
+
+<!-- Информация о сотруднике и фильтры -->
+
+<div class="card">
+
+    <h2>
+        {{ employee.get_full_name|default:employee.username }}
+    </h2>
+
+    <form class="filters" method="get">
+
+        <div>
+            <label for="period">
+                Быстрый период
+            </label>
+
+            <select name="period" id="period">
+                <option value="today">Сегодня</option>
+                <option value="week" selected>Эта неделя</option>
+                <option value="month">Этот месяц</option>
+                <option value="custom">Произвольный</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="start">
+                С
+            </label>
+
+            <input
+                type="date"
+                name="start"
+                id="start"
+                value="{{ start|date:'Y-m-d' }}"
+            >
+        </div>
+
+        <div>
+            <label for="end">
+                По
+            </label>
+
+            <input
+                type="date"
+                name="end"
+                id="end"
+                value="{{ end|date:'Y-m-d' }}"
+            >
+        </div>
+
+        <button class="btn" type="submit">
+            Показать
+        </button>
+
+    </form>
+
+    <p class="muted">
+        Период: {{ start }} — {{ end }}
+    </p>
+
+</div>
+
+<!-- Основные показатели продаж -->
+
+<div class="grid">
+
+    <div class="card metric">
+
+        <div class="label">
+            Сумма продаж
+        </div>
+
+        <div class="value">
+            {{ total|floatformat:2 }} сом
+        </div>
+
+    </div>
+
+    <div class="card metric">
+
+        <div class="label">
+            Количество чеков
+        </div>
+
+        <div class="value">
+            {{ count }}
+        </div>
+
+    </div>
+
+    <div class="card metric">
+
+        <div class="label">
+            Продано единиц
+        </div>
+
+        <div class="value">
+            {{ units }}
+        </div>
+
+    </div>
+
+    <div class="card metric">
+
+        <div class="label">
+            Средний чек
+        </div>
+
+        <div class="value">
+            {{ average|floatformat:2 }} сом
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Финансовые показатели сотрудника -->
+
+<div class="grid">
+
+    <div class="card metric">
+
+        <div class="label">
+            Процент от продаж
+        </div>
+
+        <div class="value">
+            {{ percent }}%
+        </div>
+
+    </div>
+
+    <div class="card metric">
+
+        <div class="label">
+            Расчётный заработок с продаж
+        </div>
+
+        <div class="value">
+            {{ earned|floatformat:2 }} сом
+        </div>
+
+    </div>
+
+    <div class="card metric">
+
+        <div class="label">
+            Выплачено за период
+        </div>
+
+        <div class="value">
+            {{ paid|floatformat:2 }} сом
+        </div>
+
+    </div>
+
+    <div class="card metric">
+
+        <div class="label">
+            Остаток к выплате*
+        </div>
+
+        <div class="value">
+            {{ balance|floatformat:2 }} сом
+        </div>
+
+    </div>
+
+</div>
+
+<p class="muted">
+    *Расчётный остаток учитывает процент от продаж,
+    бонусы по настроенным диапазонам и зарегистрированные выплаты.
+    Оклад рассчитывается отдельно.
+</p>
+
+<!-- Бонусы сотрудника -->
+
+<div class="card">
+
+    <h2>
+        Бонусы по дневной выручке
+    </h2>
+
+    <p>
+        Бонус за период:
+        <b>{{ bonus_total|floatformat:2 }} сом</b>
+    </p>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Дата</th>
+                <th>Смена</th>
+                <th>Выручка</th>
+                <th>Ставка</th>
+                <th>Бонус</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for b in bonus_rows %}
+
+                <tr>
+
+                    <td>
+                        {{ b.date|date:'d.m.Y' }}
+                    </td>
+
+                    <td>
+                        {{ b.shift }}
+                    </td>
+
+                    <td>
+                        {{ b.turnover|floatformat:2 }}
+                    </td>
+
+                    <td>
+                        {{ b.rate }}%
+                    </td>
+
+                    <td>
+                        <b>
+                            {{ b.amount|floatformat:2 }}
+                        </b>
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+                    <td colspan="5">
+                        Нет настроенных порогов бонусов
+                        или продаж за период.
+                    </td>
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    <p class="muted">
+        Пороги и проценты задаются администратором
+        в разделе Bonus tiers.
+
+        Укажите утреннюю и ночную ставку
+        для каждого диапазона.
+    </p>
+
+</div>
+
+<!-- История продаж -->
+
+<div class="card">
+
+    <h2>
+        История продаж
+    </h2>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Дата</th>
+                <th>Филиал</th>
+                <th>Товары</th>
+                <th>Сумма</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for s in sales %}
+
+                <tr>
+
+                    <td>
+                        {{ s.created_at|date:'d.m.Y H:i' }}
+                    </td>
+
+                    <td>
+                        {{ s.branch }}
+                    </td>
+
+                    <td>
+
+                        {% for i in s.items.all %}
+
+                            {{ i.product.name }} × {{ i.quantity }}
+
+                            {% if not forloop.last %}
+                                ,
+                            {% endif %}
+
+                        {% endfor %}
+
+                    </td>
+
+                    <td>
+                        <b>
+                            {{ s.total|floatformat:2 }} сом
+                        </b>
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+                    <td colspan="4">
+                        Нет продаж за выбранный период.
+                    </td>
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

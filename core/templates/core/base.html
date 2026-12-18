@@ -1,0 +1,516 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>
+        {% block title %}FOURTECH OS{% endblock %}
+    </title>
+
+    <style>
+        :root {
+            --bg: #f3f5f9;
+            --panel: #ffffff;
+            --ink: #172033;
+            --muted: #718096;
+            --blue: #315efb;
+            --line: #e7ebf2;
+            --green: #138a55;
+            --red: #c0392b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 15px/1.5 Inter, system-ui, Arial, sans-serif;
+        }
+
+        /* Основная структура */
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Боковая панель */
+
+        .side {
+            width: 245px;
+            background: #111827;
+            color: #ffffff;
+            padding: 24px 16px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-weight: 800;
+            font-size: 21px;
+            letter-spacing: 0.4px;
+            margin: 0 10px 28px;
+        }
+
+        .brand span {
+            color: #75a1ff;
+        }
+
+        .nav a {
+            display: block;
+            padding: 11px 13px;
+            border-radius: 9px;
+            color: #cbd5e1;
+            text-decoration: none;
+            margin: 4px 0;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .nav a:hover,
+        .nav a.active {
+            background: #26344d;
+            color: #ffffff;
+        }
+
+        /* Основная область */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 28px 34px;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+
+        .top small,
+        .muted {
+            color: var(--muted);
+        }
+
+        h1 {
+            font-size: 27px;
+            margin: 0 0 5px;
+        }
+
+        h2 {
+            font-size: 18px;
+            margin: 0 0 14px;
+        }
+
+        /* Карточки */
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            padding: 19px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 16px #17203308;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .metric .label {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .metric .value {
+            font-size: 27px;
+            font-weight: 750;
+            margin-top: 6px;
+        }
+
+        /* Кнопки */
+
+        .btn {
+            display: inline-block;
+            border: 0;
+            border-radius: 9px;
+            background: var(--blue);
+            color: white;
+            padding: 10px 15px;
+            text-decoration: none;
+            font-weight: 650;
+            cursor: pointer;
+        }
+
+        .btn.secondary {
+            background: #e9eefc;
+            color: #2448bf;
+        }
+
+        .btn.danger {
+            background: #fff0ef;
+            color: #a93226;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Таблицы */
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: middle;
+        }
+
+        th {
+            font-size: 12px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        /* Формы */
+
+        form p {
+            margin: 0 0 14px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #dce2eb;
+            border-radius: 8px;
+            background: white;
+            font: inherit;
+        }
+
+        label {
+            display: block;
+            font-weight: 650;
+            margin-bottom: 6px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            align-items: end;
+            flex-wrap: wrap;
+        }
+
+        .filters > div {
+            min-width: 145px;
+        }
+
+        /* Статусы */
+
+        .pill {
+            display: inline-block;
+            border-radius: 20px;
+            padding: 4px 9px;
+            background: #eef2ff;
+            color: #3654bb;
+            font-size: 12px;
+        }
+
+        .success {
+            color: var(--green);
+        }
+
+        .warning {
+            color: #a56a00;
+        }
+
+        .danger-text {
+            color: var(--red);
+        }
+
+        /* Сообщения */
+
+        .messages {
+            padding: 0;
+            list-style: none;
+        }
+
+        .messages li {
+            padding: 10px 13px;
+            background: #e8f7ef;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        /* Фотографии */
+
+        .photo {
+            max-width: 110px;
+            max-height: 110px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .mobile-head {
+            display: none;
+        }
+
+        /* Планшеты */
+
+        @media (max-width: 900px) {
+            .side {
+                width: 205px;
+            }
+
+            .main {
+                padding: 22px;
+            }
+
+            .grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        /* Мобильные устройства */
+
+        @media (max-width: 620px) {
+            .layout {
+                display: block;
+            }
+
+            .side {
+                width: auto;
+                padding: 12px;
+            }
+
+            .brand {
+                margin: 0 5px 10px;
+            }
+
+            .nav {
+                display: flex;
+                overflow-x: auto;
+                gap: 4px;
+            }
+
+            .nav a {
+                white-space: nowrap;
+                padding: 8px 10px;
+                font-size: 13px;
+            }
+
+            .main {
+                padding: 17px;
+            }
+
+            .grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .metric .value {
+                font-size: 22px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+
+            .top {
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- Боковая панель -->
+
+    <aside class="side">
+
+        <div class="brand">
+            FOURTECH <span>OS</span>
+        </div>
+
+        <nav class="nav">
+
+            <a href="/">▦ Главная панель</a>
+            <a href="/sell/">▣ Продать</a>
+            <a href="/sales/">▤ Продажи</a>
+            <a href="/employees/">♙ Сотрудники</a>
+            <a href="/my-report/">◷ Мой заработок</a>
+
+            <a href="/attendance/new/">
+                ▣ Выход на смену
+            </a>
+
+            <a href="/attendance/">
+                ✓ Проверка формы
+            </a>
+
+            <a href="/shift-closing/new/">
+                ▣ Закрыть смену
+            </a>
+
+            <a href="/shift-closings/">
+                ✓ Отчёты закрытия
+            </a>
+
+            <a href="/stock/">▦ Склад</a>
+            <a href="/schedule/">▦ График смен</a>
+            <a href="/my-schedule/">◷ Мой график</a>
+            <a href="/returns/">↩ Брак и возвраты</a>
+            <a href="/chat/">☏ Чаты</a>
+            <a href="/expenses/new/">₸ Расходы</a>
+            <a href="/admin/">⚙ Администрирование</a>
+
+        </nav>
+
+    </aside>
+
+    <!-- Основная область -->
+
+    <main class="main">
+
+        <!-- Верхняя панель -->
+
+        <div class="top">
+
+            <div>
+
+                <h1>
+                    {% block heading %}
+                        Панель управления
+                    {% endblock %}
+                </h1>
+
+                <small>
+                    {% if request.user.is_authenticated %}
+                        {{ request.user.get_full_name|default:request.user.username }}
+                        ·
+                    {% endif %}
+
+                    FOURTECH
+                </small>
+
+            </div>
+
+            <div class="actions">
+
+                {% if request.user.is_authenticated %}
+
+                    <!-- Переключение филиала -->
+
+                    {% if available_branches %}
+
+                        <form
+                            method="post"
+                            action="/branch/switch/"
+                            style="margin: 0; min-width: 140px;"
+                        >
+
+                            {% csrf_token %}
+
+                            <input
+                                type="hidden"
+                                name="next"
+                                value="{{ request.path }}"
+                            >
+
+                            <select
+                                name="branch_id"
+                                onchange="this.form.submit()"
+                            >
+
+                                {% for b in available_branches %}
+
+                                    <option
+                                        value="{{ b.id }}"
+                                        {% if b.id == active_branch_id %}
+                                            selected
+                                        {% endif %}
+                                    >
+                                        {{ b.name }}
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </form>
+
+                    {% endif %}
+
+                    <!-- Выход из аккаунта -->
+
+                    <form
+                        method="post"
+                        action="/logout/"
+                        style="margin: 0;"
+                    >
+
+                        {% csrf_token %}
+
+                        <button
+                            class="btn secondary"
+                            type="submit"
+                        >
+                            Выйти
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- Системные сообщения -->
+
+        {% if messages %}
+
+            <ul class="messages">
+
+                {% for message in messages %}
+
+                    <li>
+                        {{ message }}
+                    </li>
+
+                {% endfor %}
+
+            </ul>
+
+        {% endif %}
+
+        <!-- Контент страниц -->
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+</div>
+
+</body>
+</html>

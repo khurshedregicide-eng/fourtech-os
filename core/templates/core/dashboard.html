@@ -1,0 +1,249 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}
+    Главная — FOURTECH
+{% endblock %}
+
+{% block content %}
+
+<!-- Фильтр периода -->
+
+<div class="card">
+
+    <form class="filters" method="get">
+
+        <div>
+            <label for="period">Период</label>
+
+            <select name="period" id="period">
+                <option value="today">Сегодня</option>
+                <option value="week" selected>Эта неделя</option>
+                <option value="month">Этот месяц</option>
+                <option value="custom">Произвольный</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="start">С</label>
+
+            <input
+                type="date"
+                name="start"
+                id="start"
+                value="{{ start|date:'Y-m-d' }}"
+            >
+        </div>
+
+        <div>
+            <label for="end">По</label>
+
+            <input
+                type="date"
+                name="end"
+                id="end"
+                value="{{ end|date:'Y-m-d' }}"
+            >
+        </div>
+
+        <button class="btn" type="submit">
+            Показать
+        </button>
+
+    </form>
+
+</div>
+
+<!-- Основные показатели -->
+
+<div class="grid">
+
+    <div class="card metric">
+
+        <div class="label">
+            Выручка за период
+        </div>
+
+        <div class="value">
+            {{ total|floatformat:2 }} сом
+        </div>
+
+    </div>
+
+    <div class="card metric">
+
+        <div class="label">
+            Количество продаж
+        </div>
+
+        <div class="value">
+            {{ count }}
+        </div>
+
+    </div>
+
+    <div class="card metric">
+
+        <div class="label">
+            Средний чек
+        </div>
+
+        <div class="value">
+            {{ average|floatformat:2 }} сом
+        </div>
+
+    </div>
+
+    <div class="card metric">
+
+        <div class="label">
+            Активные сотрудники
+        </div>
+
+        <div class="value">
+            {{ employees }}
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Быстрые действия -->
+
+<div class="card">
+
+    <h2>
+        Быстрые действия
+    </h2>
+
+    <div class="actions">
+
+        <a class="btn" href="/sell/">
+            ＋ Продать товар
+        </a>
+
+        <a class="btn secondary" href="/attendance/new/">
+            Отправить фото формы
+        </a>
+
+        <a class="btn secondary" href="/shift-closing/new/">
+            Закрыть смену: тетрадь + чек
+        </a>
+
+        <a class="btn secondary" href="/my-report/">
+            Мой заработок
+        </a>
+
+        <a class="btn secondary" href="/employees/">
+            Сотрудники
+        </a>
+
+    </div>
+
+</div>
+
+<!-- Товары с низким остатком -->
+
+{% if low_stock %}
+
+    <div class="card">
+
+        <h2>
+            Низкие остатки (5 шт. и меньше)
+        </h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Филиал</th>
+                    <th>Товар</th>
+                    <th>Остаток</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for s in low_stock %}
+
+                    <tr>
+
+                        <td>
+                            {{ s.branch }}
+                        </td>
+
+                        <td>
+                            {{ s.product.name }}
+                        </td>
+
+                        <td class="danger-text">
+                            {{ s.quantity }}
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+{% endif %}
+
+<!-- Список филиалов -->
+
+<div class="card">
+
+    <h2>
+        Филиалы
+    </h2>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Филиал</th>
+                <th>Адрес</th>
+                <th>Сотрудники</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for b in branches %}
+
+                <tr>
+
+                    <td>
+                        {{ b.name }}
+                    </td>
+
+                    <td>
+                        {{ b.address|default:'—' }}
+                    </td>
+
+                    <td>
+                        {{ b.employees.count }}
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+                    <td colspan="3">
+                        Добавьте филиалы через админ-панель.
+                    </td>
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

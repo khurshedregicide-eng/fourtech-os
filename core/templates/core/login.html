@@ -1,0 +1,52 @@
+
+<!doctype html>
+<html lang="ru">
+<head>
+	<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>Вход — FOURTECH</title>
+	<style>
+	body{
+	font:16px Arial;
+	background:#f1f4f9;
+	display:grid;
+	place-items:center;
+	min-height:100vh;
+	margin:0}
+	.box{
+	background:white;
+	padding:32px;
+	border-radius:16px;
+	width:min(390px,92vw);
+	box-shadow:0 10px 40px #0001
+	}
+	h1{
+	margin-top:0
+	}
+	input{
+	width:100%;
+	padding:12px;
+	border:1px solid #ccd3df;
+	border-radius:8px;
+	box-sizing:border-box;
+	margin:6px 0 16px
+	}
+	button{
+	width:100%;
+	padding:12px;
+	border:0;
+	border-radius:8px;
+	background:#315efb;
+	color:white;
+	font-weight:bold
+	}
+	</style>
+</head>
+<body>
+	<form class="box" method="post">
+		{% csrf_token %}
+		<h1>FOURTECH</h1>
+		<p>Войдите в рабочую систему</p>{{ form.as_p }}
+		<button>Войти</button>
+	</form>
+</body>
+</html>

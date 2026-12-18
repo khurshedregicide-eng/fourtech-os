@@ -1,0 +1,25 @@
+{% extends 'core/base.html' %}
+{% block heading %}Мой график работы{% endblock %}
+{% block content %}
+	<div class="card">
+		<p class="muted">Назначенные смены на ближайший месяц</p>
+		<table>
+			<tr>
+				<th>Дата</th>
+				<th>Смена</th>
+				<th>Филиал</th>
+				<th>Примечание</th>
+			</tr>
+			{% for s in shifts %}
+			<tr>
+				<td>{{ s.date|date:'d.m.Y' }}</td>
+				<td>{{ s.get_shift_type_display }}</td>
+				<td>{{ s.branch }}</td>
+				<td>{{ s.note|default:'—' }}</td>
+			</tr>{% empty %}<tr>
+				<td colspan="4">График пока не опубликован. Обратитесь к администратору.</td>
+			</tr>
+		{% endfor %}
+	</table>
+</div>
+{% endblock %}

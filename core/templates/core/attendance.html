@@ -1,0 +1,102 @@
+
+{% extends 'core/base.html' %}
+
+{% block heading %}
+    Проверка формы и смен
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Сотрудник</th>
+                <th>Филиал</th>
+                <th>Начало</th>
+                <th>Фото</th>
+                <th>Статус</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for a in records %}
+                <tr>
+                    <td>
+                        {{ a.employee.get_full_name|default:a.employee.username }}
+                    </td>
+
+                    <td>
+                        {{ a.branch }}
+                    </td>
+
+                    <td>
+                        {{ a.shift_start|date:'d.m.Y H:i' }}
+                    </td>
+
+                    <td>
+                        {% if a.outfit_photo %}
+                            <a href="{{ a.outfit_photo.url }}" target="_blank">
+                                <img
+                                    class="photo"
+                                    src="{{ a.outfit_photo.url }}"
+                                    alt="Фото формы сотрудника"
+                                >
+                            </a>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {{ a.get_outfit_status_display }}
+                    </td>
+
+                    <td>
+                        {% if a.outfit_status == 'pending' %}
+
+                            <form
+                                method="post"
+                                action="/attendance/{{ a.id }}/approved/"
+                            >
+                                {% csrf_token %}
+
+                                <button class="btn" type="submit">
+                                    Одобрить
+                                </button>
+                            </form>
+
+                            <form
+                                method="post"
+                                action="/attendance/{{ a.id }}/rejected/"
+                            >
+                                {% csrf_token %}
+
+                                <input
+                                    type="text"
+                                    name="comment"
+                                    placeholder="Причина отказа"
+                                >
+
+                                <button class="btn danger" type="submit">
+                                    Отклонить
+                                </button>
+                            </form>
+
+                        {% else %}
+                            {{ a.manager_comment|default:'—' }}
+                        {% endif %}
+                    </td>
+                </tr>
+
+            {% empty %}
+                <tr>
+                    <td colspan="6">
+                        Заявок пока нет.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

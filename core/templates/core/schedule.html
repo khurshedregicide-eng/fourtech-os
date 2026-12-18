@@ -1,0 +1,65 @@
+
+{% extends 'core/base.html' %}
+
+{% block heading %}
+    График смен
+{% endblock %}
+
+{% block content %}
+    <div class="card">
+
+        <div class="actions" style="justify-content: space-between">
+            <p class="muted">
+                Неделя с {{ start }}
+            </p>
+
+            <a class="btn" href="/schedule/new/">
+                ＋ Добавить смену
+            </a>
+        </div>
+
+        <table>
+            <tr>
+                <th>Дата</th>
+                <th>Смена</th>
+                <th>Сотрудник</th>
+                <th>Филиал</th>
+                <th>Примечание</th>
+            </tr>
+
+            {% for s in shifts %}
+                <tr>
+                    <td>{{ s.date }}</td>
+
+                    <td>
+                        {{ s.get_shift_type_display }}
+                    </td>
+
+                    <td>
+                        {{ s.employee.get_full_name|default:s.employee.username }}
+                    </td>
+
+                    <td>
+                        {{ s.branch }}
+                    </td>
+
+                    <td>
+                        {{ s.note|default:'—' }}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="5">
+                        Смены не назначены. Добавьте их вручную или через Django Admin.
+                    </td>
+                </tr>
+            {% endfor %}
+        </table>
+
+        <p class="muted">
+            Типовой график: день 09:00–21:00, ночь 21:00–09:00.
+            Автоматический генератор циклов 5/2 и 2/5 — следующий этап настройки.
+        </p>
+
+    </div>
+{% endblock %}

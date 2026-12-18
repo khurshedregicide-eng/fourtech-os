@@ -1,0 +1,241 @@
+
+{% extends 'core/base.html' %}
+
+{% block heading %}
+    Чаты сотрудников
+{% endblock %}
+
+{% block content %}
+
+<div class="chat-layout">
+
+    <!-- Список групп -->
+
+    <aside class="card chat-sidebar">
+
+        <h2>Группы</h2>
+
+        <div class="room-list">
+
+            {% for r in rooms %}
+
+                <a
+                    class="room-link {% if room.id == r.id %}selected{% endif %}"
+                    href="?room={{ r.id }}"
+                >
+                    {{ r.name }}
+                </a>
+
+            {% empty %}
+
+                <p class="muted">
+                    Чаты ещё не созданы.
+
+                    Администратор может создать их
+                    в разделе «Чаты» панели управления.
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+    </aside>
+
+    <!-- Область переписки -->
+
+    <section class="card chat-panel">
+
+        {% if room %}
+
+            <div class="chat-header">
+                <h2>{{ room.name }}</h2>
+            </div>
+
+            <!-- История сообщений -->
+
+            <div class="chat-messages">
+
+                {% for m in messages_list %}
+
+                    <div class="message">
+
+                        <div class="message-header">
+
+                            <b>
+                                {{ m.author.get_full_name|default:m.author.username }}
+                            </b>
+
+                            <small>
+                                {{ m.created_at|date:'d.m.Y H:i' }}
+                            </small>
+
+                        </div>
+
+                        <p>
+                            {{ m.body|linebreaksbr }}
+                        </p>
+
+                    </div>
+
+                {% empty %}
+
+                    <p class="muted">
+                        Начните общение.
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+            <!-- Форма отправки -->
+
+            <form method="post" class="chat-form">
+
+                {% csrf_token %}
+
+                {{ form.body }}
+
+                <button
+                    class="btn"
+                    type="submit"
+                >
+                    Отправить
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <div class="empty-chat">
+                <p class="muted">
+                    Выберите группу.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+<!-- Стили чата -->
+
+<style>
+
+    .chat-layout {
+        display: grid;
+        grid-template-columns: 230px minmax(0, 1fr);
+        gap: 14px;
+        align-items: start;
+    }
+
+    /* Список групп */
+
+    .chat-sidebar {
+        min-width: 0;
+    }
+
+    .room-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .room-link {
+        display: block;
+        padding: 10px;
+        border-radius: 8px;
+        color: inherit;
+        text-decoration: none;
+        transition: background 0.2s;
+        overflow-wrap: anywhere;
+    }
+
+    .room-link.selected,
+    .room-link:hover {
+        background: #edf1ff;
+    }
+
+    /* Область чата */
+
+    .chat-panel {
+        min-width: 0;
+    }
+
+    .chat-header {
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .chat-header h2 {
+        margin: 0;
+    }
+
+    /* Сообщения */
+
+    .chat-messages {
+        max-height: 55vh;
+        min-height: 150px;
+        overflow-y: auto;
+        margin: 12px 0;
+    }
+
+    .message {
+        padding: 10px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .message-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .message small {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .message p {
+        margin: 6px 0 0;
+        overflow-wrap: anywhere;
+    }
+
+    /* Форма отправки */
+
+    .chat-form {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .chat-form button {
+        align-self: flex-end;
+    }
+
+    /* Пустой чат */
+
+    .empty-chat {
+        padding: 20px 0;
+        text-align: center;
+    }
+
+    /* Мобильная версия */
+
+    @media (max-width: 650px) {
+
+        .chat-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .chat-messages {
+            max-height: 50vh;
+        }
+
+    }
+
+</style>
+
+{% endblock %}
